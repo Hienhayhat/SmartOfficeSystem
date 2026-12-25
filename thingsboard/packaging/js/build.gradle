@@ -1,0 +1,144 @@
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+import org.redline_rpm.header.Flags
+
+plugins {
+    id "com.netflix.nebula.ospackage" version "12.1.1"
+}
+
+buildDir = projectBuildDir
+version = projectVersion
+base {
+    distsDirectory = layout.buildDirectory.dir("./")
+}
+
+// OS Package plugin configuration
+ospackage {
+    packageName = pkgName
+    version = pkgVersion
+    release = 1
+    os = LINUX
+    type = BINARY
+
+    into pkgInstallFolder
+
+    user = pkgUser
+    permissionGroup = pkgUser
+
+    // Copy the executable file
+    from("${buildDir}/package/linux/bin/${pkgName}") {
+        filePermissions {
+            unix('r-x------')  // 0500
+        }
+        into "bin"
+    }
+
+    // Copy the init file
+    from("${buildDir}/package/linux/init/template") {
+        filePermissions {
+            unix('r-x------')  // 0500
+        }
+        into "init"
+        rename { String filename ->
+            "${pkgName}"
+        }
+    }
+
+    // Copy the config files
+    from("${buildDir}/package/linux/conf") {
+        fileType CONFIG | NOREPLACE
+        filePermissions {
+            unix('rwxr-xr--')  // 0754
+        }
+        into "conf"
+    }
+
+    // Copy web files
+    from("${buildDir}/web") {
+        into "web"
+    }
+
+    // Copy chromium files
+    from("${buildDir}/package/linux/chromium") {
+        into "chromium"
+    }
+
+}
+
+// Configure our RPM build task
+buildRpm {
+
+    arch = X86_64
+
+    archiveFileName = "${pkgName}.rpm"
+
+    // The RPM writer overwrites the file in place without truncating it, so a smaller rebuild keeps stale bytes
+    doFirst {
+        archiveFile.get().asFile.delete()
+    }
+
+    requires("shadow-utils", "", Flags.SCRIPT_PRE)
+
+    preInstall file("${buildDir}/control/rpm/preinst")
+    postInstall file("${buildDir}/control/rpm/postinst")
+    preUninstall file("${buildDir}/control/rpm/prerm")
+    postUninstall file("${buildDir}/control/rpm/postrm")
+
+    user = pkgUser
+    permissionGroup = pkgUser
+
+    // Copy the system unit files
+    from("${buildDir}/control/template.service") {
+        addParentDirs = false
+        filePermissions {
+            unix('rw-r--r--')  // 0644
+        }
+        into "/usr/lib/systemd/system"
+        rename { String filename ->
+            "${pkgName}.service"
+        }
+    }
+
+    link("/etc/${pkgName}/conf", "${pkgInstallFolder}/conf")
+}
+
+// Same as the buildRpm task
+buildDeb {
+
+    arch = "amd64"
+
+    archiveFileName = "${pkgName}.deb"
+
+    preDepends("adduser")
+
+    configurationFile("${pkgInstallFolder}/conf/${pkgName}.conf")
+    configurationFile("${pkgInstallFolder}/conf/custom-environment-variables.yml")
+    configurationFile("${pkgInstallFolder}/conf/default.yml")
+    configurationFile("${pkgInstallFolder}/conf/logger.js")
+
+    preInstall file("${buildDir}/control/deb/preinst")
+    postInstall file("${buildDir}/control/deb/postinst")
+    preUninstall file("${buildDir}/control/deb/prerm")
+    postUninstall file("${buildDir}/control/deb/postrm")
+
+    user = pkgUser
+    permissionGroup = pkgUser
+
+    // Copy the system unit files
+    from("${buildDir}/control/template.service") {
+        addParentDirs = false
+        filePermissions {
+            unix('rw-r--r--')  // 0644
+        }
+        into "/lib/systemd/system"
+        rename { String filename ->
+            "${pkgName}.service"
+        }
+    }
+
+    link("/etc/${pkgName}/conf", "${pkgInstallFolder}/conf")
+}
+
+buildDeb.onlyIf { findProperty('skipDeb') != 'true' }
+buildRpm.onlyIf { findProperty('skipRpm') != 'true' }

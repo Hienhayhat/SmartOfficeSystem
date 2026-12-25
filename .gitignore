@@ -1,0 +1,26 @@
+# Build outputs & heavy dependencies
+**/target/
+**/node_modules/
+**/dist/
+**/.pio/
+**/.gradle/
+*.jar
+*.war
+*.deb
+*.rpm
+*.zip
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+
+# Local secrets / runtime state
+instance-license.data
+wokwi/tokens.json
+.env
+.env.local
+.agent/

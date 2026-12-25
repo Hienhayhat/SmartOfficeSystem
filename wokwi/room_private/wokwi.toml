@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = "../.pio/build/private/firmware.bin"
+elf = "../.pio/build/private/firmware.elf"

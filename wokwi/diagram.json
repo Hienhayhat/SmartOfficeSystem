@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "author": "HMN Smart Office IoT",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -140, "left": -120, "attrs": { "temperature": "25.5", "humidity": "55" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr1", "top": -140, "left": 140, "attrs": {} },
+    { "type": "wokwi-gas-sensor", "id": "mq2", "top": -10, "left": -220, "attrs": {} },
+    { "type": "wokwi-pir-motion-sensor", "id": "pir1", "top": 120, "left": -220, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servo1", "top": 240, "left": -140, "attrs": {} },
+    { "type": "wokwi-lcd2004", "id": "lcd1", "top": -160, "left": 300, "attrs": { "pins": "i2c", "i2cAddress": "0x27" } },
+    { "type": "wokwi-membrane-keypad", "id": "keypad1", "top": 60, "left": 280, "attrs": {} },
+    { "type": "wokwi-led", "id": "led_light", "top": 260, "left": 80, "attrs": { "color": "green", "label": "LIGHT (PWM)" } },
+    { "type": "wokwi-led", "id": "led_fan", "top": 260, "left": 150, "attrs": { "color": "yellow", "label": "FAN/AC" } },
+    { "type": "wokwi-led", "id": "led_alert", "top": 260, "left": 220, "attrs": { "color": "red", "label": "ALERT" } },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": 250, "left": 290, "attrs": { "volume": "0.5" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+
+    [ "lcd1:GND", "esp:GND.1", "black", [] ],
+    [ "lcd1:VCC", "esp:VIN", "red", [] ],
+    [ "lcd1:SDA", "esp:D21", "blue", [] ],
+    [ "lcd1:SCL", "esp:D22", "yellow", [] ],
+
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "dht1:SDA", "esp:D4", "green", [] ],
+
+    [ "ldr1:VCC", "esp:3V3", "red", [] ],
+    [ "ldr1:GND", "esp:GND.1", "black", [] ],
+    [ "ldr1:AO", "esp:D34", "orange", [] ],
+
+    [ "mq2:VCC", "esp:VIN", "red", [] ],
+    [ "mq2:GND", "esp:GND.1", "black", [] ],
+    [ "mq2:AOUT", "esp:D35", "purple", [] ],
+
+    [ "pir1:VCC", "esp:VIN", "red", [] ],
+    [ "pir1:GND", "esp:GND.1", "black", [] ],
+    [ "pir1:OUT", "esp:D27", "cyan", [] ],
+
+    [ "servo1:V+", "esp:VIN", "red", [] ],
+    [ "servo1:GND", "esp:GND.2", "black", [] ],
+    [ "servo1:PWM", "esp:D13", "orange", [] ],
+
+    [ "led_light:C", "esp:GND.2", "black", [] ],
+    [ "led_light:A", "esp:D2", "green", [] ],
+    [ "led_fan:C", "esp:GND.2", "black", [] ],
+    [ "led_fan:A", "esp:D16", "yellow", [] ],
+    [ "led_alert:C", "esp:GND.2", "black", [] ],
+    [ "led_alert:A", "esp:D17", "red", [] ],
+    [ "bz1:1", "esp:GND.2", "black", [] ],
+    [ "bz1:2", "esp:D15", "purple", [] ],
+
+    [ "keypad1:R1", "esp:D32", "white", [] ],
+    [ "keypad1:R2", "esp:D33", "white", [] ],
+    [ "keypad1:R3", "esp:D25", "white", [] ],
+    [ "keypad1:R4", "esp:D26", "white", [] ],
+    [ "keypad1:C1", "esp:D14", "gray", [] ],
+    [ "keypad1:C2", "esp:D18", "gray", [] ],
+    [ "keypad1:C3", "esp:D19", "gray", [] ],
+    [ "keypad1:C4", "esp:D23", "gray", [] ]
+  ],
+  "dependencies": {}
+}
